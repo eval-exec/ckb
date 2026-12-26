@@ -110,7 +110,28 @@ with the extended `--timing-csv` columns:
 python3 devtools/benchmarks/iqr_speedup.py --input-dir /tmp/ckb-iqr --min-txs 1
 ```
 
-## 5. Methodology Notes (for Appendix D / Artifact Documentation)
+## 5. Export a Standalone Artifact Repository
+
+`package_artifact.sh` builds a lightweight, self-contained Artifact repository
+(README, unified Rust harness patch against upstream CKB, benchmark/analysis
+scripts, and optionally the measurement results):
+
+```bash
+# Stage 1 (optional): export code + patch + scripts skeleton before runs finish
+devtools/benchmarks/package_artifact.sh \
+    --out-dir ../ckb-parallel-verify-artifact \
+    --init-git
+
+# Stage 2: add finished 96-core results (add --anonymize for double-blind review)
+devtools/benchmarks/package_artifact.sh \
+    --out-dir ../ckb-parallel-verify-artifact \
+    --results-dir <out-dir> \
+    --anonymize
+```
+
+Then commit and push inside `../ckb-parallel-verify-artifact`.
+
+## 6. Methodology Notes (for Appendix D / Artifact Documentation)
 
 - **Warm-up & `txs_verify_cache` isolation**: Each warm-up and timed run is a
   fresh `ckb replay --verify-only` OS process. Warm-up populates the OS page

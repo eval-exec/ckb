@@ -796,6 +796,8 @@ def main():
 
     env_data = None
     env_path = input_dir / "env.json"
+    if not env_path.is_file() and (input_dir.parent / "env.json").is_file():
+        env_path = input_dir.parent / "env.json"
     if env_path.is_file():
         env_data = json.loads(env_path.read_text(encoding="utf-8"))
 
