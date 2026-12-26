@@ -109,6 +109,12 @@ pub const ARG_PROFILE: &str = "profile";
 pub const ARG_VERIFY_ONLY: &str = "verify-only";
 /// Command line argument `--timing-csv`.
 pub const ARG_TIMING_CSV: &str = "timing-csv";
+/// Command line argument `--workload-stats`.
+pub const ARG_WORKLOAD_STATS: &str = "workload-stats";
+/// Command line argument `--scan-windows`.
+pub const ARG_SCAN_WINDOWS: &str = "scan-windows";
+/// Command line argument `--window-size`.
+pub const ARG_WINDOW_SIZE: &str = "window-size";
 /// Command line argument `--sanity-check`.
 pub const ARG_SANITY_CHECK: &str = "sanity-check";
 /// Command line argument `--full-verification`.
@@ -354,10 +360,12 @@ fn replay() -> Command {
         .override_help("
             --tmp-target <tmp> --profile 1 10,\n
             --tmp-target <tmp> --sanity-check,\n
-            --verify-only 1 10,\n
+            --verify-only [--timing-csv <file>] 1 10,\n
+            --workload-stats <file.json> 1 10,\n
+            --scan-windows <file.csv> [--window-size 1000] 1 10000,\n
         ")
         .arg(Arg::new(ARG_TMP_TARGET).long(ARG_TMP_TARGET).value_parser(clap::builder::PathBufValueParser::new()).action(clap::ArgAction::Set).required(false).help(
-            "Specify a target path. The profile command makes a temporary directory within the specified target path. This temporary directory will be automatically deleted when the command completes. Required unless --verify-only is used.",
+            "Specify a target path. The profile command makes a temporary directory within the specified target path. This temporary directory will be automatically deleted when the command completes. Required unless --verify-only, --workload-stats, or --scan-windows is used.",
         ))
         .arg(Arg::new(ARG_PROFILE).long(ARG_PROFILE).action(clap::ArgAction::SetTrue).help(
             "Enable profile",
@@ -379,7 +387,22 @@ fn replay() -> Command {
         )
         .arg(
             Arg::new(ARG_TIMING_CSV).long(ARG_TIMING_CSV).value_parser(clap::builder::PathBufValueParser::new()).action(clap::ArgAction::Set).help(
-                "With --verify-only, write per-block timings to a CSV file (block,tx_count,txs_verify_ns,block_level_ns).",
+                "With --verify-only, write per-block timings to a CSV file (block,tx_count,txs_verify_ns,block_level_ns,resolve_ns,cycles).",
+            )
+        )
+        .arg(
+            Arg::new(ARG_WORKLOAD_STATS).long(ARG_WORKLOAD_STATS).value_parser(clap::builder::PathBufValueParser::new()).action(clap::ArgAction::Set).help(
+                "Inspect the block range against the existing chain DB (without script verification) and write transaction and executed lock/type script composition stats to a JSON file.",
+            )
+        )
+        .arg(
+            Arg::new(ARG_SCAN_WINDOWS).long(ARG_SCAN_WINDOWS).value_parser(clap::builder::PathBufValueParser::new()).action(clap::ArgAction::Set).help(
+                "Scan the block range in contiguous windows of --window-size blocks and write per-window traffic and type-script diversity stats to a CSV file.",
+            )
+        )
+        .arg(
+            Arg::new(ARG_WINDOW_SIZE).long(ARG_WINDOW_SIZE).value_parser(clap::value_parser!(u64)).default_value("1000").help(
+                "Window size in blocks for --scan-windows (default: 1000).",
             )
         )
         .arg(
@@ -390,7 +413,7 @@ fn replay() -> Command {
         )
         .group(
             ArgGroup::new("mode")
-                .args([ARG_PROFILE, ARG_VERIFY_ONLY, ARG_SANITY_CHECK])
+                .args([ARG_PROFILE, ARG_VERIFY_ONLY, ARG_WORKLOAD_STATS, ARG_SCAN_WINDOWS, ARG_SANITY_CHECK])
                 .required(true)
         )
 }

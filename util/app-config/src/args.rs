@@ -106,6 +106,12 @@ pub struct ReplayArgs {
     pub verify_only: bool,
     /// With `verify_only`, write per-block timings to this CSV file.
     pub timing_csv: Option<PathBuf>,
+    /// Inspect `[from, to]` and write transaction/script workload statistics to this JSON file.
+    pub workload_stats: Option<PathBuf>,
+    /// Scan `[from, to]` in fixed-size windows and write per-window traffic/script diversity CSV.
+    pub scan_windows: Option<PathBuf>,
+    /// Window size in blocks for `scan_windows` (default 1000).
+    pub window_size: u64,
     /// Enable sanity check.
     pub sanity_check: bool,
     /// Enable full verification.

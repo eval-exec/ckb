@@ -170,11 +170,25 @@ H256::from_str(&target[2..]).expect("default assume_valid_target for testnet mus
         let tmp_target = matches.get_one::<PathBuf>(cli::ARG_TMP_TARGET).cloned();
         let verify_only = matches.get_flag(cli::ARG_VERIFY_ONLY);
         let timing_csv = matches.get_one::<PathBuf>(cli::ARG_TIMING_CSV).cloned();
+        let workload_stats = matches.get_one::<PathBuf>(cli::ARG_WORKLOAD_STATS).cloned();
+        let scan_windows = matches.get_one::<PathBuf>(cli::ARG_SCAN_WINDOWS).cloned();
+        let window_size = matches
+            .get_one::<u64>(cli::ARG_WINDOW_SIZE)
+            .copied()
+            .unwrap_or(1000);
         if timing_csv.is_some() && !verify_only {
             eprintln!("Args Error: --timing-csv requires --verify-only");
             return Err(ExitCode::Cli);
         }
-        let profile = if matches.get_flag(cli::ARG_PROFILE) || verify_only {
+        if scan_windows.is_some() && window_size == 0 {
+            eprintln!("Args Error: --window-size must be greater than 0");
+            return Err(ExitCode::Cli);
+        }
+        let profile = if matches.get_flag(cli::ARG_PROFILE)
+            || verify_only
+            || workload_stats.is_some()
+            || scan_windows.is_some()
+        {
             let from = matches.get_one::<u64>(cli::ARG_FROM).cloned();
             let to = matches.get_one::<u64>(cli::ARG_TO).cloned();
             Some((from, to))
@@ -190,6 +204,9 @@ H256::from_str(&target[2..]).expect("default assume_valid_target for testnet mus
             profile,
             verify_only,
             timing_csv,
+            workload_stats,
+            scan_windows,
+            window_size,
             sanity_check,
             full_verification,
         })
